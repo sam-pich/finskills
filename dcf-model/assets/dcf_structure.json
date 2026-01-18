@@ -1,0 +1,631 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DCF Model Workbook Structure",
+  "description": "Schema defining the structure of a DCF valuation Excel workbook",
+  "version": "1.0.0",
+
+  "workbook": {
+    "tabs": [
+      {
+        "name": "Cover",
+        "purpose": "Model identification and disclaimer",
+        "sections": [
+          {
+            "name": "header",
+            "start_row": 4,
+            "fields": [
+              {"row": 4, "col": "B", "content": "company_name", "format": "title"},
+              {"row": 5, "col": "B", "content": "ticker", "format": "subtitle"},
+              {"row": 7, "col": "B", "content": "Discounted Cash Flow Analysis", "format": "header"},
+              {"row": 8, "col": "B", "content": "dcf_type_label", "format": "normal"},
+              {"row": 10, "col": "B", "content": "date", "format": "date"}
+            ]
+          },
+          {
+            "name": "disclaimer",
+            "start_row": 12,
+            "content": "This model is for illustrative purposes only. Assumptions should be independently verified."
+          }
+        ]
+      },
+
+      {
+        "name": "Summary",
+        "purpose": "Valuation dashboard with key outputs",
+        "sections": [
+          {
+            "name": "valuation_summary",
+            "start_row": 3,
+            "columns": {"labels": "A", "base": "C", "bull": "D", "bear": "E"},
+            "rows": [
+              {"label": "Enterprise Value", "formula": "=DCF!enterprise_value"},
+              {"label": "Less: Net Debt", "formula": "=Historical!net_debt"},
+              {"label": "Equity Value", "formula": "=enterprise_value - net_debt"},
+              {"label": "Shares Outstanding", "formula": "=Assumptions!shares"},
+              {"label": "Implied Share Price", "formula": "=equity_value / shares"},
+              {"label": "Current Price", "formula": "=Assumptions!current_price"},
+              {"label": "Upside / (Downside)", "formula": "=(implied - current) / current", "format": "percentage"}
+            ]
+          },
+          {
+            "name": "sensitivity_mini",
+            "start_row": 12,
+            "description": "Mini sensitivity table for quick reference"
+          },
+          {
+            "name": "football_field",
+            "start_row": 25,
+            "header": "VALUATION RANGE",
+            "type": "horizontal_bar_chart",
+            "data_source": [
+              {"label": "52-Week Range", "low": "market_data.52w_low", "high": "market_data.52w_high"},
+              {"label": "Analyst Targets", "low": "market_data.pt_low", "high": "market_data.pt_high"},
+              {"label": "DCF (Perpetuity)", "low": "sensitivity.perp_low", "high": "sensitivity.perp_high"},
+              {"label": "DCF (Exit Multiple)", "low": "sensitivity.mult_low", "high": "sensitivity.mult_high"},
+              {"label": "Comparable Cos", "low": "comps.ev_ebitda_low", "high": "comps.ev_ebitda_high"}
+            ],
+            "current_price_line": true,
+            "chart_config": {
+              "width": 500,
+              "height": 250,
+              "bar_height": 20,
+              "colors": {
+                "bar_fill": "#DDEBF7",
+                "bar_border": "#5B9BD5",
+                "current_price_line": "#FF0000"
+              }
+            }
+          }
+        ]
+      },
+
+      {
+        "name": "Assumptions",
+        "purpose": "All model inputs organized by category",
+        "input_format": {"font_color": "blue", "editable": true},
+        "sections": [
+          {
+            "name": "model_config",
+            "start_row": 3,
+            "header": "Model Configuration",
+            "inputs": [
+              {"row": 4, "label": "DCF Type", "cell": "C4", "validation": ["Unlevered", "Levered"]},
+              {"row": 5, "label": "Complexity", "cell": "C5", "validation": ["2-stage", "3-stage", "LBO"]},
+              {"row": 6, "label": "Projection Years", "cell": "C6", "validation": {"min": 3, "max": 15}},
+              {"row": 7, "label": "Terminal Method", "cell": "C7", "validation": ["Perpetuity", "Exit Multiple", "Both"]},
+              {"row": 8, "label": "Historical Years", "cell": "C8", "validation": {"min": 3, "max": 10}}
+            ]
+          },
+          {
+            "name": "revenue",
+            "start_row": 12,
+            "header": "Revenue Assumptions",
+            "inputs": [
+              {"row": 14, "label": "Y1 Growth", "cells": "D14:H14", "format": "percentage"},
+              {"row": 15, "label": "Terminal Growth", "cell": "I15", "format": "percentage"}
+            ]
+          },
+          {
+            "name": "costs",
+            "start_row": 27,
+            "header": "Cost Assumptions",
+            "inputs": [
+              {"row": 28, "label": "Gross Margin Target", "cell": "C28", "format": "percentage"},
+              {"row": 29, "label": "R&D % Revenue", "cell": "C29", "format": "percentage"},
+              {"row": 30, "label": "SG&A % Revenue", "cell": "C30", "format": "percentage"},
+              {"row": 31, "label": "Other OpEx % Revenue", "cell": "C31", "format": "percentage"}
+            ]
+          },
+          {
+            "name": "working_capital",
+            "start_row": 42,
+            "header": "Working Capital",
+            "inputs": [
+              {"row": 43, "label": "DSO (Days)", "cell": "C43", "validation": {"min": 0, "max": 365}},
+              {"row": 44, "label": "DIO (Days)", "cell": "C44", "validation": {"min": 0, "max": 365}},
+              {"row": 45, "label": "DPO (Days)", "cell": "C45", "validation": {"min": 0, "max": 365}}
+            ]
+          },
+          {
+            "name": "capex",
+            "start_row": 52,
+            "header": "Capital Expenditure",
+            "inputs": [
+              {"row": 53, "label": "CapEx % Revenue", "cell": "C53", "format": "percentage"},
+              {"row": 54, "label": "D&A % Prior PP&E", "cell": "C54", "format": "percentage"}
+            ]
+          },
+          {
+            "name": "capital_structure",
+            "start_row": 60,
+            "header": "Capital Structure",
+            "inputs": [
+              {"row": 61, "label": "Risk-Free Rate", "cell": "C61", "format": "percentage"},
+              {"row": 62, "label": "Equity Risk Premium", "cell": "C62", "format": "percentage"},
+              {"row": 63, "label": "Beta (Levered)", "cell": "C63", "format": "number_2dp"},
+              {"row": 64, "label": "Cost of Equity", "cell": "C64", "formula": "=C61+C63*C62", "format": "percentage"},
+              {"row": 66, "label": "Target D/E Ratio", "cell": "C66", "format": "number_2dp"},
+              {"row": 67, "label": "Cost of Debt (Pre-tax)", "cell": "C67", "format": "percentage"},
+              {"row": 68, "label": "Tax Rate", "cell": "C68", "format": "percentage"},
+              {"row": 69, "label": "Cost of Debt (After-tax)", "cell": "C69", "formula": "=C67*(1-C68)", "format": "percentage"},
+              {"row": 71, "label": "Weight of Equity", "cell": "C71", "formula": "=1/(1+C66)", "format": "percentage"},
+              {"row": 72, "label": "Weight of Debt", "cell": "C72", "formula": "=C66/(1+C66)", "format": "percentage"},
+              {"row": 73, "label": "WACC", "cell": "C73", "formula": "=C71*C64+C72*C69", "format": "percentage", "highlight": true}
+            ]
+          },
+          {
+            "name": "terminal_value",
+            "start_row": 77,
+            "header": "Terminal Value",
+            "inputs": [
+              {"row": 78, "label": "Perpetuity Growth Rate", "cell": "C78", "format": "percentage"},
+              {"row": 79, "label": "Exit EBITDA Multiple", "cell": "C79", "format": "multiple"}
+            ]
+          },
+          {
+            "name": "other",
+            "start_row": 85,
+            "header": "Other Inputs",
+            "inputs": [
+              {"row": 86, "label": "Shares Outstanding (M)", "cell": "C86", "format": "decimal_2"},
+              {"row": 87, "label": "Current Stock Price", "cell": "C87", "format": "accounting_dec", "source": "market_data", "editable": true}
+            ]
+          },
+          {
+            "name": "market_data",
+            "start_row": 92,
+            "header": "Market Data (Auto-Populated)",
+            "description": "Fetched from real-time market data sources. Override as needed.",
+            "inputs": [
+              {"row": 93, "label": "52-Week High", "cell": "C93", "format": "accounting_dec", "source": "market_data.52w_high"},
+              {"row": 94, "label": "52-Week Low", "cell": "C94", "format": "accounting_dec", "source": "market_data.52w_low"},
+              {"row": 95, "label": "Beta (5Y Monthly)", "cell": "C95", "format": "decimal_2", "source": "market_data.beta"},
+              {"row": 96, "label": "Market Cap", "cell": "C96", "format": "accounting", "source": "market_data.market_cap"},
+              {"row": 98, "label": "Analyst PT - Low", "cell": "C98", "format": "accounting_dec", "source": "market_data.pt_low"},
+              {"row": 99, "label": "Analyst PT - Consensus", "cell": "C99", "format": "accounting_dec", "source": "market_data.pt_consensus"},
+              {"row": 100, "label": "Analyst PT - High", "cell": "C100", "format": "accounting_dec", "source": "market_data.pt_high"}
+            ]
+          }
+        ],
+        "named_ranges": [
+          {"name": "WACC", "reference": "Assumptions!$C$73"},
+          {"name": "TaxRate", "reference": "Assumptions!$C$68"},
+          {"name": "TerminalGrowth", "reference": "Assumptions!$C$78"},
+          {"name": "ExitMultiple", "reference": "Assumptions!$C$79"},
+          {"name": "Shares", "reference": "Assumptions!$C$86"}
+        ]
+      },
+
+      {
+        "name": "Historical",
+        "purpose": "Historical financial data with computed metrics",
+        "sections": [
+          {
+            "name": "income_statement",
+            "start_row": 3,
+            "header": "INCOME STATEMENT",
+            "year_columns_start": "C",
+            "rows": [
+              {"label": "Revenue", "source": "edgar", "format": "accounting"},
+              {"label": "YoY Growth", "formula": "=(current-prior)/prior", "format": "percentage"},
+              {"label": "Cost of Revenue", "source": "edgar", "format": "accounting"},
+              {"label": "Gross Profit", "formula": "=Revenue-COGS", "format": "accounting"},
+              {"label": "Gross Margin", "formula": "=GrossProfit/Revenue", "format": "percentage"},
+              {"label": "R&D Expense", "source": "edgar", "format": "accounting"},
+              {"label": "SG&A Expense", "source": "edgar", "format": "accounting"},
+              {"label": "Operating Expenses", "formula": "=R&D+SG&A", "format": "accounting"},
+              {"label": "Operating Income (EBIT)", "formula": "=GrossProfit-OpEx", "format": "accounting"},
+              {"label": "EBIT Margin", "formula": "=EBIT/Revenue", "format": "percentage"},
+              {"label": "Interest Expense", "source": "edgar", "format": "accounting"},
+              {"label": "Pre-tax Income", "formula": "=EBIT-Interest", "format": "accounting"},
+              {"label": "Income Tax", "source": "edgar", "format": "accounting"},
+              {"label": "Effective Tax Rate", "formula": "=Tax/PreTax", "format": "percentage"},
+              {"label": "Net Income", "source": "edgar", "format": "accounting"},
+              {"label": "Net Margin", "formula": "=NetIncome/Revenue", "format": "percentage"}
+            ]
+          },
+          {
+            "name": "balance_sheet",
+            "start_row": 27,
+            "header": "BALANCE SHEET",
+            "year_columns_start": "C",
+            "rows": [
+              {"label": "Cash & Equivalents", "source": "edgar", "format": "accounting"},
+              {"label": "Accounts Receivable", "source": "edgar", "format": "accounting"},
+              {"label": "Inventory", "source": "edgar", "format": "accounting"},
+              {"label": "Other Current Assets", "source": "edgar", "format": "accounting"},
+              {"label": "Total Current Assets", "formula": "=SUM(above)", "format": "accounting"},
+              {"label": "PP&E, Net", "source": "edgar", "format": "accounting"},
+              {"label": "Intangibles", "source": "edgar", "format": "accounting"},
+              {"label": "Goodwill", "source": "edgar", "format": "accounting"},
+              {"label": "Other Assets", "source": "edgar", "format": "accounting"},
+              {"label": "Total Assets", "formula": "=SUM(all_assets)", "format": "accounting"},
+              {"label": "---", "format": "separator"},
+              {"label": "Accounts Payable", "source": "edgar", "format": "accounting"},
+              {"label": "Short-term Debt", "source": "edgar", "format": "accounting"},
+              {"label": "Other Current Liabilities", "source": "edgar", "format": "accounting"},
+              {"label": "Total Current Liabilities", "formula": "=SUM(above)", "format": "accounting"},
+              {"label": "Long-term Debt", "source": "edgar", "format": "accounting"},
+              {"label": "Other Liabilities", "source": "edgar", "format": "accounting"},
+              {"label": "Total Liabilities", "formula": "=SUM(all_liab)", "format": "accounting"},
+              {"label": "Total Equity", "source": "edgar", "format": "accounting"},
+              {"label": "Total L + E", "formula": "=Liab+Equity", "format": "accounting"},
+              {"label": "Check (A = L+E)", "formula": "=IF(Assets=L+E,\"OK\",\"ERROR\")", "format": "check"}
+            ]
+          },
+          {
+            "name": "cash_flow",
+            "start_row": 57,
+            "header": "CASH FLOW STATEMENT",
+            "year_columns_start": "C",
+            "rows": [
+              {"label": "Net Income", "link": "income_statement", "format": "accounting"},
+              {"label": "D&A", "source": "edgar", "format": "accounting"},
+              {"label": "Stock-based Comp", "source": "edgar", "format": "accounting"},
+              {"label": "Change in Working Capital", "formula": "=(NWC-PriorNWC)", "format": "accounting"},
+              {"label": "Other Operating", "source": "edgar", "format": "accounting"},
+              {"label": "Cash from Operations", "source": "edgar", "format": "accounting"},
+              {"label": "---", "format": "separator"},
+              {"label": "Capital Expenditures", "source": "edgar", "format": "accounting"},
+              {"label": "Acquisitions", "source": "edgar", "format": "accounting"},
+              {"label": "Other Investing", "source": "edgar", "format": "accounting"},
+              {"label": "Cash from Investing", "source": "edgar", "format": "accounting"},
+              {"label": "---", "format": "separator"},
+              {"label": "Debt Issued", "source": "edgar", "format": "accounting"},
+              {"label": "Debt Repaid", "source": "edgar", "format": "accounting"},
+              {"label": "Dividends Paid", "source": "edgar", "format": "accounting"},
+              {"label": "Stock Repurchased", "source": "edgar", "format": "accounting"},
+              {"label": "Cash from Financing", "source": "edgar", "format": "accounting"}
+            ]
+          },
+          {
+            "name": "metrics",
+            "start_row": 80,
+            "header": "KEY METRICS",
+            "year_columns_start": "C",
+            "rows": [
+              {"label": "EBITDA", "formula": "=EBIT+DA", "format": "accounting"},
+              {"label": "EBITDA Margin", "formula": "=EBITDA/Revenue", "format": "percentage"},
+              {"label": "DSO (Days)", "formula": "=AR/Revenue*365", "format": "days"},
+              {"label": "DIO (Days)", "formula": "=Inventory/COGS*365", "format": "days"},
+              {"label": "DPO (Days)", "formula": "=AP/COGS*365", "format": "days"},
+              {"label": "Cash Conversion Cycle", "formula": "=DSO+DIO-DPO", "format": "days"},
+              {"label": "CapEx % Revenue", "formula": "=CapEx/Revenue", "format": "percentage"},
+              {"label": "ROE", "formula": "=NetIncome/AvgEquity", "format": "percentage"},
+              {"label": "ROIC", "formula": "=NOPAT/AvgIC", "format": "percentage"}
+            ]
+          }
+        ]
+      },
+
+      {
+        "name": "Projections",
+        "purpose": "Integrated 3-statement forecast model",
+        "sections": [
+          {
+            "name": "income_statement",
+            "description": "Projected income statement with driver-based formulas"
+          },
+          {
+            "name": "balance_sheet",
+            "description": "Projected balance sheet tied to income statement and cash flow"
+          },
+          {
+            "name": "cash_flow",
+            "description": "Projected cash flow derived from I/S and B/S changes"
+          }
+        ],
+        "projection_logic": {
+          "revenue": "=prior_revenue * (1 + growth_rate)",
+          "cogs": "=revenue * (1 - gross_margin)",
+          "opex": "=revenue * opex_pct",
+          "ebit": "=gross_profit - opex",
+          "accounts_receivable": "=revenue * dso / 365",
+          "inventory": "=cogs * dio / 365",
+          "accounts_payable": "=cogs * dpo / 365",
+          "ppe": "=prior_ppe + capex - da",
+          "cash": "=plug_from_cashflow"
+        }
+      },
+
+      {
+        "name": "DCF Valuation",
+        "purpose": "Core DCF calculation",
+        "sections": [
+          {
+            "name": "fcf_buildup",
+            "start_row": 3,
+            "header": "FREE CASH FLOW BUILD-UP",
+            "rows": [
+              {"label": "EBIT", "link": "Projections!EBIT", "format": "accounting"},
+              {"label": "Less: Taxes on EBIT", "formula": "=EBIT*TaxRate", "format": "accounting"},
+              {"label": "NOPAT", "formula": "=EBIT-Taxes", "format": "accounting"},
+              {"label": "Plus: D&A", "link": "Projections!DA", "format": "accounting"},
+              {"label": "Less: CapEx", "link": "Projections!CapEx", "format": "accounting"},
+              {"label": "Less: Change in NWC", "link": "Projections!dNWC", "format": "accounting"},
+              {"label": "Unlevered Free Cash Flow", "formula": "=NOPAT+DA-CapEx-dNWC", "format": "accounting", "highlight": true}
+            ]
+          },
+          {
+            "name": "discounting",
+            "start_row": 15,
+            "header": "DISCOUNTING",
+            "rows": [
+              {"label": "Discount Period (mid-year)", "values": [0.5, 1.5, 2.5, 3.5, 4.5]},
+              {"label": "Discount Factor", "formula": "=1/(1+WACC)^period", "format": "decimal_4"},
+              {"label": "PV of FCF", "formula": "=FCF*DF", "format": "accounting"}
+            ]
+          },
+          {
+            "name": "terminal_value",
+            "start_row": 22,
+            "header": "TERMINAL VALUE",
+            "rows": [
+              {"label": "Terminal Year FCF", "link": "last_year_fcf", "format": "accounting"},
+              {"label": "Terminal Year EBITDA", "link": "last_year_ebitda", "format": "accounting"},
+              {"label": "TV (Perpetuity)", "formula": "=TermFCF*(1+g)/(WACC-g)", "format": "accounting"},
+              {"label": "TV (Exit Multiple)", "formula": "=TermEBITDA*ExitMultiple", "format": "accounting"},
+              {"label": "Terminal Value (Selected)", "formula": "=based_on_method", "format": "accounting"},
+              {"label": "PV of Terminal Value", "formula": "=TV*DF_terminal", "format": "accounting"}
+            ]
+          },
+          {
+            "name": "valuation_summary",
+            "start_row": 32,
+            "header": "VALUATION SUMMARY",
+            "rows": [
+              {"label": "Sum of PV of FCFs", "formula": "=SUM(PV_FCFs)", "format": "accounting"},
+              {"label": "Plus: PV of Terminal Value", "link": "PV_TV", "format": "accounting"},
+              {"label": "Enterprise Value", "formula": "=SUM_PV+PV_TV", "format": "accounting", "highlight": true},
+              {"label": "Less: Total Debt", "link": "Historical!TotalDebt", "format": "accounting"},
+              {"label": "Plus: Cash", "link": "Historical!Cash", "format": "accounting"},
+              {"label": "Equity Value", "formula": "=EV-Debt+Cash", "format": "accounting", "highlight": true},
+              {"label": "Shares Outstanding", "link": "Assumptions!Shares", "format": "accounting"},
+              {"label": "Implied Share Price", "formula": "=EquityValue/Shares", "format": "currency", "highlight": true}
+            ]
+          }
+        ]
+      },
+
+      {
+        "name": "Sensitivity",
+        "purpose": "Sensitivity analysis tables and scenario toggles",
+        "sections": [
+          {
+            "name": "wacc_vs_growth",
+            "start_row": 3,
+            "header": "WACC vs Terminal Growth Rate",
+            "type": "data_table_2var",
+            "row_input": "WACC",
+            "row_values": [0.07, 0.075, 0.08, 0.085, 0.09, 0.095, 0.10],
+            "col_input": "TerminalGrowth",
+            "col_values": [0.015, 0.02, 0.025, 0.03, 0.035],
+            "output_cell": "DCF!ImpliedPrice"
+          },
+          {
+            "name": "wacc_vs_multiple",
+            "start_row": 15,
+            "header": "WACC vs Exit Multiple",
+            "type": "data_table_2var",
+            "row_input": "WACC",
+            "row_values": [0.07, 0.075, 0.08, 0.085, 0.09, 0.095, 0.10],
+            "col_input": "ExitMultiple",
+            "col_values": [8, 9, 10, 11, 12, 13, 14],
+            "output_cell": "DCF!ImpliedPrice"
+          },
+          {
+            "name": "scenario_toggle",
+            "start_row": 28,
+            "header": "SCENARIO ANALYSIS",
+            "type": "scenario_selector",
+            "scenarios": ["Base", "Bull", "Bear"],
+            "drivers": [
+              {"name": "Revenue CAGR", "base": 0.05, "bull": 0.08, "bear": 0.02},
+              {"name": "Terminal Margin", "base": 0.15, "bull": 0.18, "bear": 0.12},
+              {"name": "WACC", "base": 0.09, "bull": 0.08, "bear": 0.10},
+              {"name": "Terminal Growth", "base": 0.025, "bull": 0.03, "bear": 0.02}
+            ]
+          }
+        ]
+      },
+
+      {
+        "name": "Supporting",
+        "purpose": "Detail schedules for D&A, debt, working capital",
+        "sections": [
+          {
+            "name": "da_schedule",
+            "start_row": 3,
+            "header": "DEPRECIATION & AMORTIZATION SCHEDULE",
+            "columns": ["Year", "Opening PP&E", "CapEx", "D&A", "Closing PP&E"]
+          },
+          {
+            "name": "debt_schedule",
+            "start_row": 15,
+            "header": "DEBT SCHEDULE",
+            "columns": ["Year", "Opening Balance", "Issuance", "Repayment", "Interest", "Closing Balance"]
+          },
+          {
+            "name": "working_capital",
+            "start_row": 27,
+            "header": "WORKING CAPITAL DETAIL",
+            "columns": ["Year", "AR", "Inventory", "Prepaid", "AP", "Accrued", "NWC", "Change"]
+          }
+        ]
+      }
+    ],
+
+    "formatting": {
+      "colors": {
+        "input": {"font": "#0000FF", "description": "Blue for user inputs"},
+        "formula": {"font": "#000000", "description": "Black for formulas"},
+        "link": {"font": "#008000", "description": "Green for cross-sheet links"},
+        "highlight": {"fill": "#FFFF00", "description": "Yellow for key assumptions"},
+        "header": {"fill": "#F2F2F2", "description": "Light gray for headers"},
+        "subtotal": {"fill": "#DDEBF7", "description": "Light blue for subtotals"}
+      },
+      "number_formats": {
+        "accounting": "_(* #,##0_);_(* (#,##0);_(* \"-\"??_);_(@_)",
+        "accounting_dec": "_(* #,##0.00_);_(* (#,##0.00);_(* \"-\"??_);_(@_)",
+        "percentage": "_(* 0.0%_);_(* (0.0%);_(* \"-\"??_);_(@_)",
+        "multiple": "_(* 0.0\"x\"_);_(* (0.0\"x\");_(* \"-\"??_);_(@_)",
+        "decimal_2": "0.00",
+        "decimal_4": "0.0000",
+        "days": "0"
+      },
+      "column_widths": {
+        "label": 25,
+        "year": 12,
+        "unit": 8
+      }
+    },
+
+    "scaling": {
+      "auto_detect": true,
+      "threshold_millions": 10000,
+      "labels": {
+        "billions": "($ in Billions)",
+        "millions": "($ in Millions)"
+      },
+      "logic": "If LTM revenue > $10B, scale all monetary values by 1000 and use billions label",
+      "header_placeholders": {
+        "historical": "Historical Financials {scale_label}",
+        "projections": "Financial Projections {scale_label}",
+        "dcf": "Unlevered DCF Valuation {scale_label}"
+      }
+    },
+
+    "validation_rules": [
+      {"rule": "balance_sheet_balance", "check": "Assets == Liabilities + Equity"},
+      {"rule": "cash_ties", "check": "Ending Cash == Beginning + Net Cash Flow"},
+      {"rule": "terminal_growth_lt_wacc", "check": "g < WACC"},
+      {"rule": "no_formula_errors", "check": "No #REF!, #DIV/0!, #VALUE! errors"}
+    ],
+
+    "population_map": {
+      "description": "Maps data fields to Excel cell locations for template population",
+      "cover": {
+        "company_name": "Cover!B4",
+        "ticker": "Cover!B5",
+        "dcf_type_label": "Cover!B8",
+        "date": "Cover!B10"
+      },
+      "assumptions": {
+        "model_config": {
+          "dcf_type": "Assumptions!C4",
+          "complexity": "Assumptions!C5",
+          "projection_years": "Assumptions!C6",
+          "terminal_method": "Assumptions!C7",
+          "historical_years": "Assumptions!C8"
+        },
+        "cost_assumptions": {
+          "gross_margin_target": "Assumptions!C28",
+          "rd_pct": "Assumptions!C29",
+          "sga_pct": "Assumptions!C30",
+          "other_opex_pct": "Assumptions!C31"
+        },
+        "working_capital": {
+          "dso": "Assumptions!C43",
+          "dio": "Assumptions!C44",
+          "dpo": "Assumptions!C45"
+        },
+        "capex": {
+          "capex_pct": "Assumptions!C53",
+          "da_pct": "Assumptions!C54"
+        },
+        "capital_structure": {
+          "risk_free_rate": "Assumptions!C61",
+          "equity_risk_premium": "Assumptions!C62",
+          "beta": "Assumptions!C63",
+          "target_de": "Assumptions!C66",
+          "cost_of_debt": "Assumptions!C67",
+          "tax_rate": "Assumptions!C68"
+        },
+        "terminal_value": {
+          "terminal_growth": "Assumptions!C78",
+          "exit_multiple": "Assumptions!C79"
+        },
+        "other": {
+          "shares_outstanding": "Assumptions!C86",
+          "current_price": "Assumptions!C87"
+        },
+        "market_data": {
+          "52w_high": "Assumptions!C93",
+          "52w_low": "Assumptions!C94",
+          "beta_market": "Assumptions!C95",
+          "market_cap": "Assumptions!C96",
+          "pt_low": "Assumptions!C98",
+          "pt_consensus": "Assumptions!C99",
+          "pt_high": "Assumptions!C100"
+        }
+      },
+      "historical": {
+        "start_column": "C",
+        "max_years": 10,
+        "rows": {
+          "revenue": 4,
+          "yoy_growth": 5,
+          "cost_of_revenue": 6,
+          "gross_profit": 7,
+          "gross_margin": 8,
+          "rd_expense": 10,
+          "sga_expense": 11,
+          "operating_income": 13,
+          "ebit_margin": 14,
+          "interest_expense": 15,
+          "pretax_income": 16,
+          "income_tax": 17,
+          "effective_tax_rate": 18,
+          "net_income": 19,
+          "net_margin": 20,
+          "cash": 28,
+          "accounts_receivable": 29,
+          "inventory": 30,
+          "other_current_assets": 31,
+          "total_current_assets": 32,
+          "ppe_net": 33,
+          "intangibles": 34,
+          "goodwill": 35,
+          "other_assets": 36,
+          "total_assets": 37,
+          "accounts_payable": 39,
+          "short_term_debt": 40,
+          "other_current_liabilities": 41,
+          "total_current_liabilities": 42,
+          "long_term_debt": 45,
+          "other_liabilities": 46,
+          "total_liabilities": 47,
+          "total_equity": 48,
+          "total_liabilities_equity": 49,
+          "cfo": 63,
+          "capex": 65,
+          "cfi": 68,
+          "cff": 74,
+          "da": 59
+        }
+      },
+      "projections": {
+        "start_column": "C",
+        "max_years": 15,
+        "driver_rows": {
+          "revenue_growth": 5
+        }
+      }
+    },
+
+    "config_cells": {
+      "description": "Hidden configuration cells that control conditional display",
+      "dcf_type": "Config!A1",
+      "historical_years": "Config!A2",
+      "projection_years": "Config!A3"
+    },
+
+    "template_info": {
+      "version": "1.0.0",
+      "max_historical_years": 10,
+      "max_projection_years": 15,
+      "historical_columns": "C:L",
+      "projection_columns": "C:Q"
+    }
+  }
+}
